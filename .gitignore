@@ -1,0 +1,27 @@
+﻿# Visual Studio & .NET derleme çıktıları
+.vs/
+bin/
+obj/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.cache
+
+# Yerel veritabanı ve geçici dosyalar
+*.mdf
+*.ldf
+*.db
+*.db-shm
+*.db-wal
+
+# Gizli anahtar ve yerel yapılandırma dosyaları
+appsettings.local.json
+appsettings.Development.json
+.env
+secrets.json
+
+# Log ve geçici çıktı dosyaları
+*.log
+*.xlsx
+*.pdf
