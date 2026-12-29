@@ -29,16 +29,13 @@ Proje 4 katmanlı olarak tasarlanmıştır:
 **İlişkili Tablolar (1-N):** `Customers` <-> `ServiceRecords` <-> `ServiceStatusLogs`
 
 ## Kurulum ve Çalıştırma
-1. Depoyu klonlayın: `git clone [https://github.com/yusuftugradeveci23/TechnicalServiceManagement.git](https://github.com/yusuftugradeveci23/TechnicalServiceManagement.git)`
+1. Depoyu klonlayın: `git clone https://github.com/yusuftugradeveci23/TechnicalServiceManagement.git`
 2. `TechnicalServiceManagement.slnx` dosyasını **Visual Studio 2026** ile açın.
 3. Gerekli NuGet paketlerinin (Entity Framework Core, DevExpress) geri yüklendiğinden emin olun.
 4. Bilgisayarınızda **SQL Server LocalDB** kurulu olmalıdır. Uygulama ilk çalıştırmada veritabanı tablolarını otomatik oluşturur.
 5. Gemini AI özelliğini kullanmak için yerel yapılandırma/ortam değişkenine kendi API anahtarınızı tanımlayın (güvenlik gereği repoda paylaşılmamıştır).
 6. Projeyi derleyip çalıştırın (`F5`).
 
-## Geliştirici
-- **Yusuf Tuğra Deveci** – Fırat Üniversitesi, Yazılım Mühendisliği
-- **GitHub:** [https://github.com/yusuftugradeveci23](https://github.com/yusuftugradeveci23)
 
 ## Veritabanı ve Yapılandırma Kurulumu
 
@@ -63,3 +60,7 @@ $env:TSM_CONNECTION_STRING="Server=(localdb)\\mssqllocaldb;Database=TechnicalSer
 ```
 
 *(Opsiyonel: Gemini API ile canlı yapay zeka ön teşhisi için GEMINI_API_KEY ortam değişkenini tanımlayabilirsiniz; tanımlanmazsa uygulama yerleşik kural tabanlı analizle çalışır.)*
+
+## Geliştirici
+- **Yusuf Tuğra Deveci** – Fırat Üniversitesi, Yazılım Mühendisliği
+- **GitHub:** [https://github.com/yusuftugradeveci23](https://github.com/yusuftugradeveci23)
