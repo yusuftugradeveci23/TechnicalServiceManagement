@@ -1352,13 +1352,29 @@ namespace TechnicalServiceManagement.UI
             btnAddCustomer.Appearance.Font = new Font("Segoe UI", 9f, FontStyle.Bold);
             btnAddCustomer.Click += BtnAddCustomer_Click;
 
+            var btnEditCustomer = new SimpleButton
+            {
+                Parent = customerTopPanel,
+                Text = "Müşteriyi Düzenle",
+                Width = 135,
+                Height = 32,
+                Left = 175,
+                Top = 10
+            };
+            btnEditCustomer.LookAndFeel.UseDefaultLookAndFeel = false;
+            btnEditCustomer.LookAndFeel.Style = LookAndFeelStyle.Flat;
+            btnEditCustomer.Appearance.BackColor = Color.FromArgb(79, 70, 229);
+            btnEditCustomer.Appearance.ForeColor = Color.White;
+            btnEditCustomer.Appearance.Font = new Font("Segoe UI", 9f, FontStyle.Bold);
+            btnEditCustomer.Click += (s, e) => EditSelectedCustomer();
+
             var btnDeleteCustomer = new SimpleButton
             {
                 Parent = customerTopPanel,
                 Text = "Müşteriyi Sil",
                 Width = 120,
                 Height = 32,
-                Left = 175,
+                Left = 320,
                 Top = 10
             };
             btnDeleteCustomer.LookAndFeel.UseDefaultLookAndFeel = false;
@@ -1378,6 +1394,7 @@ namespace TechnicalServiceManagement.UI
             gridViewCustomers.OptionsView.EnableAppearanceEvenRow = true;
             gridViewCustomers.OptionsHint.ShowCellHints = true;
             gridViewCustomers.RowHeight = 34;
+            gridViewCustomers.DoubleClick += (s, e) => EditSelectedCustomer();
 
             xtraTabPage2.Controls.Add(gridControlCustomers);
             xtraTabPage2.Controls.Add(customerTopPanel);
@@ -1395,7 +1412,7 @@ namespace TechnicalServiceManagement.UI
         private void FormatCustomersGrid()
         {
             var view = gridViewCustomers;
-            view.GroupPanelText = "Gruplamak istediğiniz sütun başlığını buraya sürükleyin";
+            view.GroupPanelText = "Gruplamak istediğiniz sütun başlığını buraya sürükleyin (Düzenlemek için çift tıklayın)";
 
             if (view.Columns["Id"] != null) view.Columns["Id"].Visible = false;
             if (view.Columns["IsActive"] != null) view.Columns["IsActive"].Visible = false;
@@ -1424,6 +1441,99 @@ namespace TechnicalServiceManagement.UI
             {
                 LoadCustomers();
                 UpdateDashboardStats();
+            }
+        }
+
+        private void EditSelectedCustomer()
+        {
+            var selectedCustomer = gridViewCustomers.GetFocusedRow() as Customer;
+            if (selectedCustomer == null)
+            {
+                XtraMessageBox.Show("Lütfen düzenlemek istediğiniz bir müşteriyi seçin.", "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            using var editForm = new XtraForm
+            {
+                Text = $"Müşteriyi Düzenle — #{selectedCustomer.Id}",
+                ClientSize = new Size(460, 395),
+                FormBorderStyle = FormBorderStyle.FixedDialog,
+                StartPosition = FormStartPosition.CenterParent,
+                MaximizeBox = false,
+                MinimizeBox = false
+            };
+
+            var lblFirstName = new LabelControl { Text = "Ad:", Location = new Point(20, 20) };
+            var txtFirstName = new TextEdit { Text = selectedCustomer.FirstName, Location = new Point(20, 40), Size = new Size(200, 26) };
+
+            var lblLastName = new LabelControl { Text = "Soyad:", Location = new Point(240, 20) };
+            var txtLastName = new TextEdit { Text = selectedCustomer.LastName, Location = new Point(240, 40), Size = new Size(200, 26) };
+
+            var lblPhone = new LabelControl { Text = "Telefon:", Location = new Point(20, 78) };
+            var txtPhone = new TextEdit { Text = selectedCustomer.PhoneNumber, Location = new Point(20, 98), Size = new Size(420, 26) };
+
+            var lblEmail = new LabelControl { Text = "E-Posta:", Location = new Point(20, 136) };
+            var txtEmail = new TextEdit { Text = selectedCustomer.Email, Location = new Point(20, 156), Size = new Size(420, 26) };
+
+            var lblAddress = new LabelControl { Text = "Adres:", Location = new Point(20, 194) };
+            var memoAddress = new MemoEdit { Text = selectedCustomer.Address, Location = new Point(20, 214), Size = new Size(420, 90) };
+
+            var btnSave = new SimpleButton
+            {
+                Text = "Değişiklikleri Kaydet",
+                Location = new Point(180, 330),
+                Size = new Size(150, 36)
+            };
+            btnSave.LookAndFeel.UseDefaultLookAndFeel = false;
+            btnSave.LookAndFeel.Style = LookAndFeelStyle.Flat;
+            btnSave.Appearance.BackColor = Color.FromArgb(16, 185, 129);
+            btnSave.Appearance.ForeColor = Color.White;
+            btnSave.Appearance.Font = new Font("Segoe UI", 9f, FontStyle.Bold);
+
+            var btnCancel = new SimpleButton
+            {
+                Text = "İptal",
+                Location = new Point(340, 330),
+                Size = new Size(100, 36),
+                DialogResult = DialogResult.Cancel
+            };
+
+            btnSave.Click += (s, e) =>
+            {
+                if (string.IsNullOrWhiteSpace(txtFirstName.Text) || string.IsNullOrWhiteSpace(txtLastName.Text))
+                {
+                    XtraMessageBox.Show("Ad ve soyad alanları boş bırakılamaz.", "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    return;
+                }
+
+                using var context = new AppDbContext();
+                var entity = context.Customers.Find(selectedCustomer.Id);
+                if (entity != null)
+                {
+                    entity.FirstName = txtFirstName.Text.Trim();
+                    entity.LastName = txtLastName.Text.Trim();
+                    entity.PhoneNumber = txtPhone.Text.Trim();
+                    entity.Email = txtEmail.Text.Trim();
+                    entity.Address = memoAddress.Text.Trim();
+                    context.SaveChanges();
+                }
+
+                editForm.DialogResult = DialogResult.OK;
+                editForm.Close();
+            };
+
+            editForm.Controls.AddRange(new Control[]
+            {
+                lblFirstName, txtFirstName, lblLastName, txtLastName,
+                lblPhone, txtPhone, lblEmail, txtEmail,
+                lblAddress, memoAddress, btnSave, btnCancel
+            });
+
+            if (editForm.ShowDialog(this) == DialogResult.OK)
+            {
+                LoadCustomers();
+                UpdateDashboardStats();
+                XtraMessageBox.Show("Müşteri bilgileri başarıyla güncellendi.", "Bilgi", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
         }
 
