@@ -4,7 +4,7 @@ using TechnicalServiceManagement.Entities.Concrete;
 
 namespace TechnicalServiceManagement.Services
 {
-    public class CustomerService
+    public class CustomerService : ICustomerService
     {
         private readonly AppDbContext _context;
 

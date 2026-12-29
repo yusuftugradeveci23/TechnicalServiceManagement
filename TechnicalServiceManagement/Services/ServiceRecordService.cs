@@ -5,7 +5,7 @@ using TechnicalServiceManagement.Entities.Enums;
 
 namespace TechnicalServiceManagement.Services
 {
-    public class ServiceRecordService
+    public class ServiceRecordService : IServiceRecordService
     {
         private readonly AppDbContext _context;
 

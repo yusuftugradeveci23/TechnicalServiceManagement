@@ -7,7 +7,7 @@ using System.Threading.Tasks;
 
 namespace TechnicalServiceManagement.Services
 {
-    public class AiDiagnosisService
+    public class AiDiagnosisService : IAiDiagnosisService
     {
         private readonly HttpClient _httpClient;
         private const string ModelName = "gemini-2.5-flash";
