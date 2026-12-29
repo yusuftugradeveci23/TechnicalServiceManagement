@@ -39,3 +39,27 @@ Proje 4 katmanlı olarak tasarlanmıştır:
 ## Geliştirici
 - **Yusuf Tuğra Deveci** – Fırat Üniversitesi, Yazılım Mühendisliği
 - **GitHub:** [https://github.com/yusuftugradeveci23](https://github.com/yusuftugradeveci23)
+
+## Veritabanı ve Yapılandırma Kurulumu
+
+Güvenlik nedeniyle veritabanı bağlantı dizesi kaynak koddan çıkarılmıştır. Uygulamayı çalıştırmadan önce aşağıdaki **iki yöntemden birini** uygulamanız gerekir:
+
+### Yöntem 1: appsettings.local.json Dosyası Oluşturma (Önerilen)
+Proje kök dizininde (.csproj ile aynı klasörde) .gitignore kapsamındaki **appsettings.local.json** dosyasını oluşturun ve içine şu içeriği ekleyin:
+
+```json
+{
+  "ConnectionStrings": {
+    "DefaultConnection": "Server=(localdb)\\mssqllocaldb;Database=TechnicalServiceDb;Trusted_Connection=True;TrustServerCertificate=True;"
+  }
+}
+```
+
+### Yöntem 2: Ortam Değişkeni Tanımlama
+Alternatif olarak PowerShell üzerinden bağlantı dizesini ortam değişkeni olarak tanımlayabilirsiniz:
+
+```powershell
+$env:TSM_CONNECTION_STRING="Server=(localdb)\\mssqllocaldb;Database=TechnicalServiceDb;Trusted_Connection=True;TrustServerCertificate=True;"
+```
+
+*(Opsiyonel: Gemini API ile canlı yapay zeka ön teşhisi için GEMINI_API_KEY ortam değişkenini tanımlayabilirsiniz; tanımlanmazsa uygulama yerleşik kural tabanlı analizle çalışır.)*
