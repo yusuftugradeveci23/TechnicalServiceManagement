@@ -1,4 +1,4 @@
-using DevExpress.LookAndFeel;
+﻿using DevExpress.LookAndFeel;
 using DevExpress.Utils;
 using DevExpress.Utils.Menu;
 using DevExpress.XtraCharts;
@@ -936,6 +936,33 @@ namespace TechnicalServiceManagement.UI
                 ? $"{fullRecord.Customer.FirstName} {fullRecord.Customer.LastName} ({fullRecord.Customer.PhoneNumber})"
                 : "Bilinmiyor";
 
+            // OOP / Polimorfizm: Kaydın cihaz türüne göre Device referansı üzerinden GetDeviceSummary() çağrısı
+            TechnicalServiceManagement.Entities.Abstract.Device deviceSummaryObj =
+                fullRecord.DeviceName.Contains("iPhone", StringComparison.OrdinalIgnoreCase) ||
+                fullRecord.DeviceName.Contains("Samsung", StringComparison.OrdinalIgnoreCase) ||
+                fullRecord.DeviceName.Contains("Telefon", StringComparison.OrdinalIgnoreCase)
+                    ? new Phone
+                    {
+                        Brand = fullRecord.DeviceName.Split(' ')[0],
+                        Model = fullRecord.DeviceName,
+                        SerialNumber = fullRecord.SerialNumber,
+                        ImeiNumber = fullRecord.SerialNumber,
+                        StorageCapacityGb = 128,
+                        BatteryHealthPercent = 90,
+                        HasScreenDamage = fullRecord.FaultDescription.Contains("ekran", StringComparison.OrdinalIgnoreCase)
+                    }
+                    : new Computer
+                    {
+                        Brand = fullRecord.DeviceName.Split(' ')[0],
+                        Model = fullRecord.DeviceName,
+                        SerialNumber = fullRecord.SerialNumber,
+                        Processor = "Intel / AMD",
+                        RamCapacityGb = 16,
+                        StorageInfo = "512GB NVMe SSD",
+                        HasDedicatedGpu = fullRecord.DeviceName.Contains("ROG", StringComparison.OrdinalIgnoreCase) ||
+                                          fullRecord.DeviceName.Contains("RTX", StringComparison.OrdinalIgnoreCase)
+                    };
+
             using var detailForm = new XtraForm
             {
                 Text = $"Servis Kaydı Tam Detayı & İşlem Geçmişi — #{fullRecord.Id}",
@@ -948,7 +975,7 @@ namespace TechnicalServiceManagement.UI
 
             var lblHeader = new LabelControl
             {
-                Text = $"{fullRecord.DeviceName}  |  Seri No: {fullRecord.SerialNumber}",
+                Text = deviceSummaryObj.GetDeviceSummary(),
                 Location = new Point(20, 14),
                 AutoSizeMode = LabelAutoSizeMode.None,
                 Size = new Size(700, 26)
