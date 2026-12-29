@@ -27,8 +27,8 @@ namespace TechnicalServiceManagement.UI
 {
     public partial class MainForm : XtraForm
     {
-        private readonly CustomerService _customerService;
-        private readonly ServiceRecordService _serviceRecordService;
+        private readonly ICustomerService _customerService;
+        private readonly IServiceRecordService _serviceRecordService;
 
         private GridControl gridControlCustomers;
         private GridView gridViewCustomers;
@@ -1322,8 +1322,7 @@ namespace TechnicalServiceManagement.UI
 
         private void LoadServiceRecords()
         {
-            using var context = new AppDbContext();
-            gridControlServiceRecords.DataSource = context.ServiceRecords.ToList();
+            gridControlServiceRecords.DataSource = _serviceRecordService.GetAllRecords();
             FormatServiceRecordsGrid();
         }
 
@@ -1404,8 +1403,7 @@ namespace TechnicalServiceManagement.UI
 
         public void LoadCustomers()
         {
-            using var context = new AppDbContext();
-            gridControlCustomers.DataSource = context.Customers.Where(c => c.IsActive).ToList();
+            gridControlCustomers.DataSource = _customerService.GetAllCustomers();
             FormatCustomersGrid();
         }
 

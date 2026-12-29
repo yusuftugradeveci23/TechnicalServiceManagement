@@ -4,7 +4,6 @@ using System.Linq;
 using System.Windows.Forms;
 using DevExpress.XtraEditors;
 using DevExpress.XtraEditors.Controls;
-using TechnicalServiceManagement.DataAccess;
 using TechnicalServiceManagement.Entities.Concrete;
 using TechnicalServiceManagement.Entities.Enums;
 using TechnicalServiceManagement.Services;
@@ -13,7 +12,9 @@ namespace TechnicalServiceManagement.UI
 {
     public partial class FormServiceRecordAdd : XtraForm
     {
-        private readonly AiDiagnosisService _aiService;
+        private readonly IAiDiagnosisService _aiService;
+        private readonly ICustomerService _customerService;
+        private readonly IServiceRecordService _serviceRecordService;
         private SimpleButton btnAiAnalyze;
 
         public FormServiceRecordAdd()
@@ -22,6 +23,8 @@ namespace TechnicalServiceManagement.UI
             this.Text = "Yeni Servis Kaydı & AI Ön Teşhis";
             this.StartPosition = FormStartPosition.CenterParent;
             _aiService = new AiDiagnosisService();
+            _customerService = new CustomerService();
+            _serviceRecordService = new ServiceRecordService();
             LoadCustomersIntoLookUp();
             ReorganizeLayoutAndAddAiButton();
         }
@@ -91,9 +94,7 @@ namespace TechnicalServiceManagement.UI
 
         private void LoadCustomersIntoLookUp()
         {
-            using var context = new AppDbContext();
-            var customerList = context.Customers
-                .Where(c => c.IsActive)
+            var customerList = _customerService.GetAllCustomers()
                 .Select(c => new
                 {
                     c.Id,
@@ -119,38 +120,28 @@ namespace TechnicalServiceManagement.UI
                 return;
             }
 
-            if (string.IsNullOrWhiteSpace(txtDeviceName.Text))
+            var newRecord = new ServiceRecord
             {
-                XtraMessageBox.Show("Cihaz adı boş bırakılamaz!", "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                return;
-            }
+                CustomerId = (int)lookUpEditCustomer.EditValue,
+                DeviceName = txtDeviceName.Text.Trim(),
+                SerialNumber = txtSerialNumber.Text.Trim(),
+                FaultDescription = memoFaultDescription.Text.Trim(),
+                AiDiagnosisSummary = memoAiDiagnosis.Text.Trim(),
+                EstimatedCost = spinEstimatedCost.Value,
+                Status = ServiceStatus.Pending,
+                CreatedDate = DateTime.Now,
+                IsActive = true
+            };
 
-            try
+            if (_serviceRecordService.CreateServiceRecord(newRecord, out string errorMessage))
             {
-                using var context = new AppDbContext();
-                var newRecord = new ServiceRecord
-                {
-                    CustomerId = (int)lookUpEditCustomer.EditValue,
-                    DeviceName = txtDeviceName.Text.Trim(),
-                    SerialNumber = txtSerialNumber.Text.Trim(),
-                    FaultDescription = memoFaultDescription.Text.Trim(),
-                    AiDiagnosisSummary = memoAiDiagnosis.Text.Trim(),
-                    EstimatedCost = spinEstimatedCost.Value,
-                    Status = ServiceStatus.Pending,
-                    CreatedDate = DateTime.Now,
-                    IsActive = true
-                };
-
-                context.ServiceRecords.Add(newRecord);
-                context.SaveChanges();
-
                 XtraMessageBox.Show("Servis kaydı başarıyla oluşturuldu.", "Başarılı", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 this.DialogResult = DialogResult.OK;
                 this.Close();
             }
-            catch (Exception ex)
+            else
             {
-                XtraMessageBox.Show($"Kayıt oluşturulurken bir hata oluştu: {ex.Message}", "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                XtraMessageBox.Show(errorMessage, "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
         }
 
